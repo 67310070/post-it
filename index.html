@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#333333">
+    <link rel="manifest" href="manifest.json">
+  <title>กระดาน Post-it ของฉัน</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="light">
+
+  <div class="container">
+    <div class="header">
+      <h1>กระดาน Post-it</h1>
+      <div class="header-actions">
+        <button id="themeBtn" type="button">โหมด: สว่าง</button>
+        <button id="clearAllBtn" type="button" class="danger-btn">ล้างกระดานทั้งหมด</button>
+      </div>
+    </div>
+
+    <!-- กล่องเพิ่มโน้ต -->
+    <div class="controls">
+      <input type="text" id="noteInput" placeholder="พิมพ์ข้อความที่ต้องการแปะ...">
+      <select id="colorSelect">
+        <option value="#fff475">สีเหลือง</option>
+        <option value="#fbbc04">สีส้ม</option>
+        <option value="#ccff90">สีเขียว</option>
+        <option value="#cbf0f8">สีฟ้า</option>
+        <option value="#fdcfe8">สีชมพู</option>
+      </select>
+      <button id="addBtn" type="button">แปะโน้ต</button>
+    </div>
+
+    <!-- ช่องค้นหา + กรองตามสี -->
+    <div class="filter-bar">
+      <input type="text" id="searchInput" placeholder="ค้นหาข้อความในโน้ต...">
+      <div class="color-filters" id="colorFilters">
+        <button type="button" class="filter-btn active" data-color="all">ทั้งหมด</button>
+        <button type="button" class="filter-btn" data-color="#fff475"><span class="dot" style="background:#fff475"></span>เหลือง</button>
+        <button type="button" class="filter-btn" data-color="#fbbc04"><span class="dot" style="background:#fbbc04"></span>ส้ม</button>
+        <button type="button" class="filter-btn" data-color="#ccff90"><span class="dot" style="background:#ccff90"></span>เขียว</button>
+        <button type="button" class="filter-btn" data-color="#cbf0f8"><span class="dot" style="background:#cbf0f8"></span>ฟ้า</button>
+        <button type="button" class="filter-btn" data-color="#fdcfe8"><span class="dot" style="background:#fdcfe8"></span>ชมพู</button>
+      </div>
+    </div>
+
+    <p class="hint">ทิป: ดับเบิลคลิกที่ข้อความเพื่อแก้ไข | กดจุดสีเพื่อเปลี่ยนสี | ลากเพื่อสลับตำแหน่ง</p>
+
+    <div id="board" class="board"></div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

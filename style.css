@@ -1,0 +1,287 @@
+:root {
+  --bg: #f4f4f9;
+  --text: #222;
+  --muted: #666;
+  --placeholder: #8a9099;
+  --card-bg: #ffffff;
+  --border: #d0d4dc;
+  --btn-bg: #333;
+  --btn-text: #fff;
+}
+
+/* โหมดมืด (กระดานดำ) */
+body[data-theme="dark"] {
+  --bg: #16181d;
+  --text: #f1f3f5;
+  --muted: #a0a6b0;
+  --placeholder: #8e96a3;
+  --card-bg: #22262f;
+  --border: #3a404d;
+  --btn-bg: #3b4252;
+  --btn-text: #f8fafc;
+}
+
+/* โหมดลายไม้ (วาดด้วย CSS ล้วน ไม่ต้องใช้รูปภาพ) */
+body[data-theme="cork"] {
+  --bg: #6b4226;
+  --text: #fff7eb;
+  --muted: #f5dfc2;
+  --placeholder: #f2dec4;
+  --card-bg: rgba(48, 28, 15, 0.78);
+  --border: rgba(255, 232, 200, 0.35);
+  --btn-bg: #3a2010;
+  --btn-text: #fff7eb;
+  background-color: var(--bg);
+  background-image:
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 214, 165, 0.06) 0px,
+      rgba(255, 214, 165, 0.06) 2px,
+      transparent 2px,
+      transparent 9px,
+      rgba(36, 18, 8, 0.14) 9px,
+      rgba(36, 18, 8, 0.14) 11px,
+      transparent 11px,
+      transparent 23px
+    ),
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 225, 185, 0.04) 0px,
+      rgba(255, 225, 185, 0.04) 118px,
+      rgba(24, 12, 5, 0.42) 118px,
+      rgba(24, 12, 5, 0.42) 121px
+    ),
+    linear-gradient(
+      115deg,
+      #7c4d2b 0%,
+      #633b20 45%,
+      #744727 75%,
+      #563219 100%
+    );
+  background-size: 160px 100%, 100% 121px, 100% 100%;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  margin: 0;
+  padding: 20px;
+  transition: background-color 0.25s, color 0.25s;
+}
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+h1 {
+  margin: 0;
+}
+
+.header-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.controls,
+.filter-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+input,
+select,
+button {
+  padding: 11px 14px;
+  font-size: 15px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--card-bg);
+  color: var(--text);
+}
+
+input::placeholder {
+  color: var(--placeholder);
+  opacity: 1;
+}
+
+#noteInput,
+#searchInput {
+  flex: 1;
+  min-width: 210px;
+}
+
+button {
+  cursor: pointer;
+}
+
+#addBtn {
+  background-color: var(--btn-bg);
+  color: var(--btn-text);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+
+.danger-btn {
+  background-color: #d93025;
+  color: #fff;
+  border: none;
+}
+
+.color-filters {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.filter-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  font-size: 14px;
+}
+
+.filter-btn.active {
+  outline: 2px solid var(--text);
+  font-weight: 600;
+}
+
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  display: inline-block;
+}
+
+.hint {
+  margin: 6px 0 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 18px;
+}
+
+/* กระดาษ Post-it: เอียงเล็กน้อย เด้งตรงและลอยเมื่อชี้ */
+.note {
+  color: #222;
+  padding: 16px 14px 12px;
+  min-height: 165px;
+  border-radius: 6px;
+  box-shadow: 2px 5px 12px rgba(0, 0, 0, 0.24);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transform: rotate(var(--tilt, 0deg));
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  user-select: none;
+}
+
+.note:hover {
+  transform: rotate(0deg) translateY(-6px) scale(1.02);
+  box-shadow: 4px 12px 20px rgba(0, 0, 0, 0.32);
+  z-index: 2;
+}
+
+.note.dragging {
+  opacity: 0.45;
+  transform: rotate(0deg) scale(0.98);
+}
+
+.note.drag-over {
+  outline: 3px dashed #333;
+  outline-offset: 3px;
+}
+
+.note-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.color-dots {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+}
+
+.color-dot-btn {
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(0, 0, 0, 0.35);
+}
+
+.color-dot-btn.selected {
+  outline: 2px solid #111;
+  outline-offset: 1px;
+}
+
+.delete-btn {
+  padding: 0 4px;
+  line-height: 1;
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  font-weight: bold;
+  color: rgba(0, 0, 0, 0.45);
+}
+
+.delete-btn:hover {
+  color: #d93025;
+}
+
+.note-text {
+  flex: 1;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  cursor: text;
+}
+
+.note-edit-area {
+  width: 100%;
+  min-height: 92px;
+  resize: vertical;
+  padding: 8px;
+  font-size: 14px;
+  line-height: 1.45;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.35);
+  background: rgba(255, 255, 255, 0.85);
+  color: #111;
+}
+
+.note-date {
+  font-size: 11px;
+  color: rgba(0, 0, 0, 0.6);
+  text-align: right;
+}
