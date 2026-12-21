@@ -119,10 +119,41 @@ function renderNotes() {
       dotsWrap.appendChild(dotBtn);
     });
 
+    const moveWrap = document.createElement('div');
+    moveWrap.className = 'move-btns';
+
+    const leftBtn = document.createElement('button');
+    leftBtn.type = 'button';
+    leftBtn.className = 'move-btn';
+    leftBtn.textContent = '←';
+    leftBtn.title = 'เลื่อนไปด้านหน้า';
+    leftBtn.disabled = index === 0;
+    leftBtn.onclick = (e) => {
+      e.stopPropagation();
+      if (index === 0) return;
+      [notes[index - 1], notes[index]] = [notes[index], notes[index - 1]];
+      saveNotes();
+      renderNotes();
+    };
+
+    const rightBtn = document.createElement('button');
+    rightBtn.type = 'button';
+    rightBtn.className = 'move-btn';
+    rightBtn.textContent = '→';
+    rightBtn.title = 'เลื่อนไปด้านหลัง';
+    rightBtn.disabled = index === notes.length - 1;
+    rightBtn.onclick = (e) => {
+      e.stopPropagation();
+      if (index === notes.length - 1) return;
+      [notes[index], notes[index + 1]] = [notes[index + 1], notes[index]];
+      saveNotes();
+      renderNotes();
+    };
+
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'delete-btn';
-    delBtn.textContent = '×';
+    delBtn.textContent = '✖';
     delBtn.title = 'ลบโน้ต';
     delBtn.onclick = () => {
       notes.splice(index, 1);
@@ -130,7 +161,8 @@ function renderNotes() {
       renderNotes();
     };
 
-    topBar.append(dotsWrap, delBtn);
+    moveWrap.append(leftBtn, rightBtn, delBtn);
+    topBar.append(dotsWrap, moveWrap);
 
     // เนื้อหาโน้ต (ดับเบิลคลิกเพื่อแก้)
     const textEl = document.createElement('div');
