@@ -17,7 +17,6 @@ const themeBtn = document.getElementById('themeBtn');
 let notes = JSON.parse(localStorage.getItem('myPostIts')) || [];
 let currentTheme = localStorage.getItem('postItTheme') || 'light';
 let activeColorFilter = 'all';
-let draggedIndex = null;
 
 function formatNow() {
   return new Date().toLocaleString('th-TH', {
@@ -62,40 +61,89 @@ function renderNotes() {
     noteEl.className = 'note';
     noteEl.style.backgroundColor = note.color;
     noteEl.style.setProperty('--tilt', `${note.tilt}deg`);
-    noteEl.draggable = true;
 
-    // ลากสลับตำแหน่ง (Drag & Drop)
-    noteEl.addEventListener('dragstart', () => {
-      draggedIndex = index;
-      noteEl.classList.add('dragging');
-    });
+    // ลากสลับตำแหน่งด้วยนิ้วและเมาส์ (Pointer Events)
+    noteEl.addEventListener('pointerdown', (e) => {
+      if (e.button !== undefined && e.button !== 0) return;
+      if (e.target.closest('button, textarea, input')) return;
 
-    noteEl.addEventListener('dragend', () => {
-      draggedIndex = null;
-      noteEl.classList.remove('dragging');
-      document.querySelectorAll('.drag-over').forEach(el => el.classList.remove('drag-over'));
-    });
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const rect = noteEl.getBoundingClientRect();
+      const offsetX = e.clientX - rect.left;
+      const offsetY = e.clientY - rect.top;
 
-    noteEl.addEventListener('dragover', (e) => {
-      e.preventDefault();
-      if (draggedIndex !== null && draggedIndex !== index) {
-        noteEl.classList.add('drag-over');
-      }
-    });
+      let isDragging = false;
+      let ghost = null;
+      let targetIndex = index;
 
-    noteEl.addEventListener('dragleave', () => {
-      noteEl.classList.remove('drag-over');
-    });
+      const onPointerMove = (moveEvent) => {
+        const dx = moveEvent.clientX - startX;
+        const dy = moveEvent.clientY - startY;
 
-    noteEl.addEventListener('drop', (e) => {
-      e.preventDefault();
-      noteEl.classList.remove('drag-over');
-      if (draggedIndex === null || draggedIndex === index) return;
+        if (!isDragging && Math.hypot(dx, dy) < 8) return;
 
-      const [moved] = notes.splice(draggedIndex, 1);
-      notes.splice(index, 0, moved);
-      saveNotes();
-      renderNotes();
+        if (!isDragging) {
+          isDragging = true;
+          noteEl.classList.add('placeholder-card');
+
+          ghost = noteEl.cloneNode(true);
+          ghost.classList.remove('placeholder-card');
+          ghost.classList.add('touch-dragging');
+          ghost.style.width = `${rect.width}px`;
+          ghost.style.height = `${rect.height}px`;
+          document.body.appendChild(ghost);
+        }
+
+        ghost.style.left = `${moveEvent.clientX - offsetX}px`;
+        ghost.style.top = `${moveEvent.clientY - offsetY}px`;
+
+        const cards = [...board.querySelectorAll('.note')];
+        cards.forEach(c => c.classList.remove('drag-over'));
+
+        const overCard = cards.find((card, idx) => {
+          if (idx === index) return false;
+          const r = card.getBoundingClientRect();
+          return (
+            moveEvent.clientX >= r.left &&
+            moveEvent.clientX <= r.right &&
+            moveEvent.clientY >= r.top &&
+            moveEvent.clientY <= r.bottom
+          );
+        });
+
+        if (overCard) {
+          overCard.classList.add('drag-over');
+          targetIndex = [...board.querySelectorAll('.note')].indexOf(overCard);
+        } else {
+          targetIndex = index;
+        }
+      };
+
+      const cleanup = () => {
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
+        board.querySelectorAll('.drag-over').forEach(c => c.classList.remove('drag-over'));
+        if (ghost) ghost.remove();
+        noteEl.classList.remove('placeholder-card');
+      };
+
+      const onPointerUp = () => {
+        const didDrag = isDragging;
+        cleanup();
+        if (!didDrag) return;
+        if (targetIndex !== index && targetIndex >= 0 && targetIndex < notes.length) {
+          const [moved] = notes.splice(index, 1);
+          notes.splice(targetIndex, 0, moved);
+          saveNotes();
+          renderNotes();
+        }
+      };
+
+      window.addEventListener('pointermove', onPointerMove);
+      window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
     });
 
     // แถบบน: จุดเปลี่ยนสี + ปุ่มลบ
@@ -173,7 +221,6 @@ function renderNotes() {
       const textarea = document.createElement('textarea');
       textarea.className = 'note-edit-area';
       textarea.value = notes[index].text;
-      noteEl.draggable = false;
 
       const finishEdit = () => {
         const updated = textarea.value.trim();

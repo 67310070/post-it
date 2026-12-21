@@ -199,6 +199,7 @@ button {
   transform: rotate(var(--tilt, 0deg));
   transition: transform 0.2s ease, box-shadow 0.2s ease;
   user-select: none;
+  touch-action: none;
 }
 
 .note:hover {
@@ -300,6 +301,20 @@ button {
   font-size: 11px;
   color: rgba(0, 0, 0, 0.6);
   text-align: right;
+}
+
+.note.touch-dragging {
+  position: fixed;
+  z-index: 9999;
+  pointer-events: none;
+  margin: 0;
+  transform: rotate(0deg) scale(1.04) !important;
+  box-shadow: 0 14px 28px rgba(0, 0, 0, 0.35);
+}
+
+.note.placeholder-card {
+  opacity: 0.35;
+  border: 2px dashed rgba(0, 0, 0, 0.45);
 }
 
 @media (max-width: 640px) {
